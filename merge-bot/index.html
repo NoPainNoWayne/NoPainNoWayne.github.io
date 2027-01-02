@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Merge Bot | @NoPainNoWayne</title>
+<style>
+
+:root{--navy:#0A1B33;--mid:#112640;--light:#1C3B61;--gold:#D4AF37;--gold-soft:#F3E2A0;--cream:#F6F1E3;--muted:#B4C2D4;--green:#36E6A1;--red:#FF6577;--border:rgba(212,175,55,.28);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--navy);color-scheme:dark}
+body{min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 80% 0%,rgba(212,175,55,.12),transparent 40%),radial-gradient(ellipse at 0% 60%,#16385e 0,transparent 55%),var(--navy);color:var(--cream);font-family:"Segoe UI","Trebuchet MS",system-ui,Arial,sans-serif;line-height:1.4}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:36px 36px}
+[hidden]{display:none!important}
+.app{position:relative;width:100%;max-width:1120px;margin:auto;padding:10px 12px 12px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 10px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:36px;height:36px;border:1px solid var(--gold);border-radius:10px;display:grid;place-items:center;color:var(--gold);font:800 18px var(--mono);background:#112640;flex:none}
+.brand strong{display:block;font-size:14px;letter-spacing:.08em;color:var(--gold);line-height:1.2}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.04em}
+.header-actions{display:flex;align-items:center;gap:10px;flex:none}
+#btn-music{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 11px;border:1px solid var(--border);border-radius:12px;background:#112640;color:var(--gold-soft);font-size:12px;font-weight:700;white-space:nowrap}
+#btn-music:hover{background:#1c3b61}
+#btn-music .music-icon{font-size:18px;line-height:1}
+.header-tag{display:none;border:1px solid var(--border);border-radius:999px;padding:6px 10px;font:600 11px var(--mono);color:var(--gold-soft);white-space:nowrap}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+footer{margin-top:12px;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;color:var(--muted);font-size:12px}
+footer .disclaimer{color:var(--gold-soft);font-weight:600}
+h1,h2,h3{line-height:1.05;letter-spacing:-.03em}
+h1{font-size:clamp(44px,12vw,76px);font-weight:850;letter-spacing:-.06em}
+h1 span{color:var(--gold)}
+h2{font-size:clamp(30px,8vw,44px)}
+:is(h1,h2,#board):focus{outline:none}
+p{color:var(--muted)}
+.eyebrow{font:700 11px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold-soft);outline-offset:3px}
+button:disabled{cursor:default;opacity:.45}
+.btn{min-height:46px;min-width:44px;border-radius:12px;border:1px solid transparent;padding:10px 18px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,filter .12s;line-height:1.15}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.primary{background:linear-gradient(180deg,#F0D477,#D4AF37);color:#0A1B33;box-shadow:0 5px 20px rgba(212,175,55,.15)}
+.secondary{background:rgba(17,38,64,.92);border-color:var(--border);color:var(--cream)}
+.screen{flex:1;min-width:0;display:flex;flex-direction:column}
+.center-screen{align-items:center;justify-content:center}
+.card{width:100%;max-width:1040px;background:linear-gradient(155deg,rgba(22,45,73,.96),rgba(12,32,56,.97));border:1px solid var(--border);border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.start-card{display:grid;gap:22px}
+.start-copy{display:flex;flex-direction:column;align-items:center}
+.lead{font-size:16px;color:#d2dbe6;margin:12px auto 0;max-width:450px}
+.howto{margin-top:16px;padding:11px 14px;border-left:3px solid var(--gold);background:rgba(8,23,43,.5);border-radius:0 10px 10px 0;color:var(--cream);text-align:left;width:100%;font-size:15px}
+#btn-start{width:100%;margin-top:18px;min-height:54px;font-size:18px}
+.disclaimer{color:var(--gold-soft);font-weight:600;font-size:12px}
+.card>.disclaimer,.start-copy>.disclaimer{margin-top:12px}
+.best-line{margin-top:8px;font-size:13px}
+.hero{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:18px 10px;border-radius:16px;background:radial-gradient(circle at center,rgba(212,175,55,.14),transparent 70%),rgba(6,17,32,.55);border:1px solid rgba(255,255,255,.06)}
+.hero-chain{display:flex;align-items:center;justify-content:center;gap:7px;width:100%}
+.hero-chain .arrow{color:var(--gold);font-size:20px;font-weight:800}
+.preview-tile{width:78px;height:82px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none;border:1px solid var(--edge);background:linear-gradient(150deg,var(--bg1),var(--bg2));color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 5px 12px rgba(0,0,0,.2)}
+.preview-tile canvas{width:40px;height:40px;display:block}
+.preview-tile span{font-size:11px;font-weight:800;line-height:1.05;text-align:center;padding:0 2px}
+.preview-tile.big{width:92px;height:104px}
+.preview-tile.big canvas{width:52px;height:52px}
+.hero-note{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hero-lower{display:flex;gap:8px;align-items:center;justify-content:center}
+.mini{width:44px;height:44px;border-radius:11px;border:1px solid var(--edge);background:linear-gradient(150deg,var(--bg1),var(--bg2));display:grid;place-items:center;flex:none}
+.mini canvas{width:32px;height:32px;display:block}
+.play-layout{display:grid;gap:16px;width:100%;max-width:560px;margin:auto}
+.game-col{min-width:0;display:flex;flex-direction:column;gap:9px;position:relative}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.game-title{font-size:32px;font-weight:850;letter-spacing:-.05em;line-height:1}
+.game-title span{color:var(--gold)}
+.subtitle{font-size:13px;margin-top:4px}
+#btn-restart{min-height:44px;padding:6px 12px;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1.25fr .9fr;gap:7px}
+.stat{background:rgba(17,38,64,.88);border:1px solid var(--border);border-radius:12px;padding:7px 10px;min-width:0}
+.stat small,.label{display:block;font:700 10px/1.3 var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.stat-value{display:flex;align-items:center;gap:6px;min-height:28px;margin-top:2px;font:800 19px/1.1 var(--mono);color:var(--cream);min-width:0}
+.stat-value.wallet{color:var(--green)}
+#best-tile-name{font-family:inherit;font-size:14px;font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.stat .mini{width:28px;height:28px;border-radius:7px}
+.stat .mini canvas{width:23px;height:23px}
+#best-score{font-size:16px}
+.market{position:relative;min-height:54px;border:1px solid rgba(255,255,255,.12);background:rgba(8,23,43,.75);border-radius:12px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:9px}
+.market-main{display:flex;align-items:center;gap:9px;min-width:0}
+.market-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.06);font:800 19px var(--mono);color:var(--gold);flex:none}
+#market-title{font-weight:800;font-size:14px;line-height:1.2}
+#market-text{font-size:13px;color:var(--muted);line-height:1.25;margin-top:1px}
+.market-count{font:700 11px/1.25 var(--mono);text-align:right;color:var(--muted);flex:none;max-width:78px}
+.market.good{border-color:rgba(54,230,161,.8);background:linear-gradient(100deg,rgba(28,100,80,.6),rgba(12,45,48,.9));box-shadow:0 0 22px rgba(54,230,161,.13)}
+.market.good #market-title{color:var(--green)}
+.market.bad{border-color:rgba(255,101,119,.8);background:linear-gradient(100deg,rgba(117,39,58,.65),rgba(48,28,48,.9));box-shadow:0 0 22px rgba(255,101,119,.12)}
+.market.bad #market-title{color:#ff8b98}
+.market.active #market-text{color:var(--cream)}
+.market.active{animation:bannerIn .3s ease both}
+.board-wrap{position:relative;width:100%;max-width:min(520px,100%);margin:auto}
+#board{position:relative;width:100%;aspect-ratio:1;border-radius:18px;background:#061326;border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 2px 10px rgba(0,0,0,.3);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-ms-touch-action:none;overflow:hidden}
+.cells{position:absolute;inset:0}
+.cell{position:absolute;left:0;top:0;border-radius:11px;background:rgba(28,59,97,.43);border:1px solid rgba(255,255,255,.045)}
+.tile{position:absolute;left:0;top:0;transition:transform 135ms cubic-bezier(.22,.75,.3,1);will-change:transform;z-index:2}
+.tile-inner{width:100%;height:100%;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(150deg,var(--bg1),var(--bg2));border:1px solid var(--edge);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -3px 0 rgba(0,0,0,.15),0 3px 7px rgba(0,0,0,.18);position:relative}
+.tile canvas{width:49%;height:49%;display:block;flex:none}
+.tile-name{font-weight:800;text-align:center;line-height:1.02;letter-spacing:-.015em;width:100%;padding:0 2px}
+.tile-level{position:absolute;top:4px;left:6px;font:700 9px/1 var(--mono);opacity:.65}
+.tile.pending .tile-inner{opacity:0}
+.tile.ghost{z-index:1}
+.tile.merged .tile-inner{animation:pop .28s cubic-bezier(.2,.8,.3,1.2) both;z-index:4}
+.tile.spawned .tile-inner{animation:appear .24s ease-out both}
+.tile.high .tile-inner{box-shadow:0 0 18px var(--glow),inset 0 1px 0 rgba(255,255,255,.3)}
+.tile.no-anim{transition:none}
+.float{position:absolute;z-index:6;pointer-events:none;font:800 16px var(--mono);color:#b9ffe0;text-shadow:0 2px 4px #020a16,0 0 8px #020a16;transform:translateX(-50%);animation:floatUp .85s ease-out both;white-space:nowrap}
+.controls{display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
+.controls .btn{display:flex;justify-content:space-between;padding:7px 12px;min-height:52px;text-align:left;gap:6px}
+.controls .btn strong{display:block;font-size:14px}
+.controls .btn small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:2px}
+.charges{min-width:27px;height:27px;border-radius:8px;display:grid;place-items:center;background:rgba(212,175,55,.16);border:1px solid var(--border);color:var(--gold-soft);font:800 13px var(--mono)}
+.next{display:flex;align-items:center;gap:10px;background:rgba(17,38,64,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:7px 10px}
+.next-icons{display:flex;align-items:center;gap:3px;flex:none;color:var(--gold)}
+#next-name{font-size:15px;font-weight:800;line-height:1.2}
+#next-text{font-size:12px;line-height:1.2}
+.side{display:none}
+.celebrate{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px 9px 12px;border:1px solid var(--gold);border-radius:13px;background:linear-gradient(110deg,#4b4020,#25344a);box-shadow:0 0 24px rgba(212,175,55,.2);animation:bannerIn .35s ease both}
+.celebrate strong{display:block;color:var(--gold-soft);font-size:15px}
+.celebrate p{font-size:12px;color:var(--cream)}
+.celebrate .btn{padding:6px 12px;flex:none;font-size:13px;min-height:44px}
+.keyboard-hint{text-align:center;font-size:12px;color:var(--muted)}
+.over-card{max-width:540px;padding:26px 20px}
+.final-art{width:86px;height:86px;margin:16px auto 10px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(150deg,var(--bg1),var(--bg2));border:1px solid var(--edge);box-shadow:0 0 30px var(--glow)}
+.final-art canvas{width:60px;height:60px}
+.final-wallet{font:850 48px/1.1 var(--mono);color:var(--green);letter-spacing:-.04em}
+.final-label{font-size:12px;color:var(--muted);margin-bottom:12px}
+.rank{display:inline-block;color:var(--gold-soft);border:1px solid var(--border);background:rgba(212,175,55,.1);border-radius:999px;padding:6px 16px;font-weight:800;font-size:18px;margin-top:3px}
+.final-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+.final-stats div{padding:10px 5px;background:rgba(6,19,38,.6);border:1px solid rgba(255,255,255,.08);border-radius:12px;min-width:0}
+.final-stats b{display:block;margin-top:4px;font-size:15px;overflow-wrap:anywhere}
+#btn-again,#btn-over-undo{width:100%}
+#btn-over-undo{margin-top:8px}
+.new-best{color:var(--gold-soft);font-weight:800;margin-top:10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes pop{0%{transform:scale(.82)}55%{transform:scale(1.09)}100%{transform:scale(1)}}
+@keyframes appear{0%{transform:scale(0);opacity:0}75%{transform:scale(1.04);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,4px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-32px)}}
+@keyframes bannerIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@media(max-width:519px){
+ .brand-mark{width:32px;height:32px}
+ .brand strong{letter-spacing:.03em}
+ #btn-music .music-text{display:none}
+}
+@media(max-width:359px){
+ .app{padding-left:8px;padding-right:8px}
+ .stat{padding:6px}
+ .hero-chain{gap:3px}
+ .preview-tile{width:66px;height:72px}
+ .preview-tile.big{width:76px;height:88px}
+}
+@media(min-width:520px){.header-tag{display:block}}
+@media(min-width:800px){
+ .app{padding:18px 28px 16px}
+ header{padding-bottom:14px;margin-bottom:20px}
+ .card{padding:36px}
+ .start-card{grid-template-columns:1.05fr .95fr;gap:36px;text-align:left;padding:42px}
+ .start-copy{align-items:stretch}
+ .lead{margin-left:0;margin-right:0}
+ #btn-start{max-width:100%}
+ .hero{min-height:380px;padding:28px 16px}
+ .preview-tile{width:100px;height:112px}
+ .preview-tile canvas{width:56px;height:56px}
+ .preview-tile span{font-size:13px}
+ .preview-tile.big{width:122px;height:140px}
+ .preview-tile.big canvas{width:74px;height:74px}
+ .hero-chain{gap:12px}
+ .play-layout{max-width:1000px;grid-template-columns:minmax(0,560px) 340px;justify-content:center;align-items:stretch;gap:28px}
+ .game-col{gap:12px}
+ .game-title{font-size:42px}
+ .subtitle{font-size:14px}
+ .stat{padding:10px 13px}
+ .stat-value{font-size:23px}
+ #best-score{font-size:20px}
+ #best-tile-name{font-size:17px}
+ .side{display:flex;flex-direction:column;gap:14px;min-width:0}
+ .panel{background:linear-gradient(155deg,rgba(22,45,73,.88),rgba(12,32,56,.92));border:1px solid var(--border);border-radius:18px;padding:16px}
+ .panel h3{font-size:20px;margin-bottom:10px}
+ .ladder{display:flex;flex-direction:column;gap:3px;list-style:none}
+ .ladder li{display:flex;align-items:center;gap:9px;padding:3px 5px;border-radius:9px;font-size:13px}
+ .ladder li .mini{width:30px;height:30px;border-radius:8px}
+ .ladder li .mini canvas{width:24px;height:24px}
+ .ladder .lname{flex:1;font-weight:650}
+ .ladder .pay{font:600 11px var(--mono);color:var(--muted)}
+ .ladder li.locked{opacity:.52}
+ .ladder li.current{background:rgba(212,175,55,.14);outline:1px solid rgba(212,175,55,.35)}
+ .rules{font-size:13px;display:grid;gap:8px}
+ .rules p{font-size:13px}
+ kbd{font:700 11px var(--mono);border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--cream);background:#0a1b33}
+ footer{margin-top:20px}
+}
+@media(min-width:800px) and (max-height:820px){
+ .app{padding-top:10px;padding-bottom:10px}
+ header{padding-bottom:8px;margin-bottom:10px}
+ .game-title{font-size:30px}
+ .subtitle{display:none}
+ .game-col{gap:8px}
+ .stat{padding:6px 10px}
+ .board-wrap{width:min(100%,calc(100svh - 365px));min-width:300px}
+ .ladder li .mini{width:25px;height:25px}
+ .ladder li .mini canvas{width:21px;height:21px}
+ .ladder li{padding:1px 5px}
+ .panel{padding:10px 14px}
+ footer{margin-top:10px;padding-top:8px}
+}
+@media(max-width:799px) and (max-height:700px){
+ .subtitle{display:none}
+ .game-col{gap:6px}
+ .board-wrap{width:min(100%,75vw)}
+}
+@media(prefers-reduced-motion:reduce){
+ .tile{transition-duration:1ms}
+ *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}
+}
+
+.market-count{white-space:nowrap;max-width:none;font-size:11px}
+.stats{grid-template-columns:1fr 1.45fr .9fr}
+#best-tile-name{overflow-wrap:normal}
+@media(max-width:799px){
+ .app{padding-top:8px;padding-bottom:8px}
+ header{padding-bottom:8px;margin-bottom:9px}
+ .subtitle{display:none}
+ .game-title{font-size:30px}
+ .game-col{gap:7px}
+ .stat{padding:6px 9px}
+ .controls .btn{min-height:48px;padding-top:5px;padding-bottom:5px}
+ .keyboard-hint{display:none}
+ #best-tile-name{font-size:13px}
+ footer{margin-top:9px;padding-top:8px}
+ .next .mini{width:38px;height:38px}
+ .next .mini canvas{width:28px;height:28px}
+}
+@media(min-width:800px){
+ .side{align-self:start}
+ #best-tile-name.long{font-size:14px}
+}
+#best-tile-name.long{font-size:11.5px;letter-spacing:-.03em}
+</style>
+</head>
+<body data-phase="start">
+<div class="app">
+ <header>
+  <div class="brand"><div class="brand-mark" aria-hidden="true">N</div><div><strong>@NoPainNoWayne</strong><small>AI &amp; trading bot arcade</small></div></div>
+  <div class="header-actions"><div class="header-tag">MERGE PUZZLE</div><button type="button" id="btn-music" aria-label="Mute music" aria-pressed="true" title="Mute music"><span class="music-icon" aria-hidden="true">🔊</span><span class="music-text">Music on</span></button></div>
+ </header>
+ <main>
+  <section class="screen center-screen" id="screen-start" aria-labelledby="start-title">
+   <div class="card start-card">
+    <div class="start-copy">
+     <div class="eyebrow">Small start. Unlimited intelligence.</div>
+     <h1 id="start-title" tabindex="-1" style="margin-top:10px">Merge<br><span>Bot.</span></h1>
+     <p class="lead">Grow a single tiny Bit into a Superintelligence, one upgrade at a time.</p>
+     <p class="howto" id="howto">Swipe or use arrow keys / WASD to slide tiles, and combine matching tiles to earn play dollars.</p>
+     <button class="btn primary" id="btn-start">Start merging <span aria-hidden="true">→</span></button>
+     <p class="disclaimer" id="start-disclaimer">For fun only. Fake money, not financial advice.</p>
+     <p class="best-line" id="start-best" hidden></p>
+    </div>
+    <div class="hero" aria-hidden="true">
+     <div class="hero-note">Combine. Upgrade. Evolve.</div>
+     <div class="hero-chain" id="hero-top"></div>
+     <div class="hero-note" style="margin-top:12px">From first Bit to final brain</div>
+     <div class="hero-lower" id="hero-bottom"></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="screen" id="screen-play" aria-label="Merge Bot game" hidden>
+   <div class="play-layout">
+    <div class="game-col">
+     <div class="title-row">
+      <div><h1 class="game-title" id="play-title" tabindex="-1">Merge <span>Bot</span></h1><p class="subtitle">Build up your AI, tile by tile.</p></div>
+      <button class="btn secondary" id="btn-restart">New Game</button>
+     </div>
+     <div class="stats">
+      <div class="stat"><small>Wallet</small><div class="stat-value wallet" id="wallet">$0</div></div>
+      <div class="stat"><small>Best tile</small><div class="stat-value"><span class="mini" id="best-tile-icon"></span><span id="best-tile-name">Bit</span></div></div>
+      <div class="stat"><small>Best score</small><div class="stat-value" id="best-score">$0</div></div>
+     </div>
+     <div class="market" id="market" role="status" aria-live="polite">
+      <div class="market-main"><div class="market-icon" id="market-icon" aria-hidden="true">↗</div><div><div id="market-title">Market watch</div><div id="market-text">A Market Event happens every 15 moves.</div></div></div>
+      <div class="market-count" id="market-count">15 moves</div>
+     </div>
+     <div class="celebrate" id="celebrate" role="status" hidden>
+      <div><strong id="celebrate-title">You built an AI Agent!</strong><p id="celebrate-text">Amazing work. See how far your bots can go.</p></div>
+      <button class="btn primary" id="btn-keep">Keep going</button>
+     </div>
+     <div class="board-wrap" id="board-wrap">
+      <div id="board" tabindex="0" role="group" aria-label="Merge Bot board. Swipe or use arrow keys or WASD to move tiles.">
+       <div class="cells" id="cells"></div>
+      </div>
+     </div>
+     <div class="controls">
+      <button class="btn secondary" id="btn-assist"><span><strong>AI Assist</strong><small>Clear one lowest tile</small></span><span class="charges" id="assist-count">2</span></button>
+      <button class="btn secondary" id="btn-undo"><span><strong>Undo</strong><small>Reverse last turn</small></span><span class="charges" id="undo-count">1</span></button>
+     </div>
+     <div class="next" id="next-upgrade">
+      <div class="next-icons"><span class="mini" id="next-from"></span><span aria-hidden="true">→</span><span class="mini" id="next-to"></span></div>
+      <div><small class="label">Next upgrade</small><div id="next-name">Chip</div><div id="next-text">Merge two Bits to earn $10</div></div>
+     </div>
+     <p class="keyboard-hint">Swipe the board or use arrow keys / WASD</p>
+    </div>
+    <aside class="side" aria-label="Upgrade guide">
+     <div class="panel"><h3>Compute ladder</h3><ol class="ladder" id="ladder"></ol></div>
+     <div class="panel rules">
+      <h3 style="margin-bottom:2px">How to play</h3>
+      <p>Slide with <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> or <kbd>WASD</kbd>. Each move adds a new tile.</p>
+      <p>Two matching tiles make the next tier. Bigger upgrades pay more play dollars.</p>
+      <p>Reach <strong style="color:var(--gold-soft)">AI Agent</strong>, then keep going toward Superintelligence.</p>
+     </div>
+    </aside>
+   </div>
+  </section>
+
+  <section class="screen center-screen" id="screen-over" aria-labelledby="over-title" hidden>
+   <div class="card over-card">
+    <div class="eyebrow">No moves left</div>
+    <h2 id="over-title" tabindex="-1" style="margin-top:6px">Game Over</h2>
+    <div class="final-art" id="final-art" aria-hidden="true"></div>
+    <div class="final-wallet" id="final-wallet">$0</div>
+    <div class="final-label">Final play dollars</div>
+    <div class="rank" id="rank">Bit Collector</div>
+    <p class="new-best" id="new-best" hidden>New best score!</p>
+    <div class="final-stats">
+     <div><small class="label">Best tile</small><b id="final-tile">Bit</b></div>
+     <div><small class="label">Best score</small><b id="final-best">$0</b></div>
+     <div><small class="label">Moves</small><b id="final-moves">0</b></div>
+    </div>
+    <button class="btn primary" id="btn-again">New Game <span aria-hidden="true">↻</span></button>
+    <button class="btn secondary" id="btn-over-undo">Undo last action (1 left)</button>
+    <p class="disclaimer" id="over-disclaimer">For fun only. Fake money, not financial advice.</p>
+   </div>
+  </section>
+ </main>
+ <footer><span class="disclaimer" id="footer-disclaimer">For fun only. Fake money, not financial advice.</span><span>All bots and market events in this game are fictional.</span></footer>
+ <div id="announcer" class="sr-only" aria-live="polite"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const BEST_KEY = "npnw-merge-bot-best";
+const MUSIC_KEY = "npnw-merge-bot-muted";
+const TIERS = [
+ {name:"Bit", pay:0, bg1:"#294b70", bg2:"#1b3555", edge:"#4b7098", ink:"#dcecff"},
+ {name:"Chip", pay:10, bg1:"#205d78", bg2:"#15425e", edge:"#398aa5", ink:"#c8f4ff"},
+ {name:"GPU", pay:20, bg1:"#176c70", bg2:"#104c55", edge:"#39a29d", ink:"#c9fff3"},
+ {name:"Mining Rig", pay:40, bg1:"#216e51", bg2:"#164d40", edge:"#43aa7b", ink:"#cbffe4"},
+ {name:"Server Rack", pay:80, bg1:"#3e518f", bg2:"#2d386d", edge:"#7485ca", ink:"#e3e7ff"},
+ {name:"Data Center", pay:160, bg1:"#62458d", bg2:"#443064", edge:"#9c79c8", ink:"#f0dfff"},
+ {name:"Trading Bot", pay:320, bg1:"#85466f", bg2:"#5e304f", edge:"#c875a5", ink:"#ffe0f2"},
+ {name:"AI Agent", pay:640, bg1:"#f0d477", bg2:"#c69f2e", edge:"#ffe9a3", ink:"#17253a"},
+ {name:"Agent Swarm", pay:1280, bg1:"#edb36d", bg2:"#cc8740", edge:"#ffdaa6", ink:"#251e27"},
+ {name:"Quant Brain", pay:2560, bg1:"#79e6bd", bg2:"#36ba91", edge:"#b7ffe5", ink:"#102e30"},
+ {name:"Superintelligence", pay:5120, bg1:"#fff0b8", bg2:"#e9c75c", edge:"#ffffff", ink:"#101e38"}
+];
+const EVENTS = [
+ {id:"bull", title:"Bull Run", text:"Merges pay 2x on your next move.", icon:"↗", tone:"good"},
+ {id:"gas", title:"Gas Spike", text:"Your next merge pays half on the next move.", icon:"ϟ", tone:"bad"},
+ {id:"cool", title:"Cooling Cycle", text:"No new tile appears after your next move.", icon:"❄", tone:"good"},
+ {id:"boost", title:"Tech Boost", text:"Your next move adds a GPU instead of a small tile.", icon:"+", tone:"good"},
+ {id:"boom", title:"Compute Boom", text:"Each merge earns an extra $50 on your next move.", icon:"✦", tone:"good"}
+];
+const TOP = TIERS.length - 1;
+const GOAL = 7;
+let phase = "start", G = null, best = 0, nextId = 1;
+let rand = Math.random;
+let startBest = 0;
+try { const v = Number(localStorage.getItem(BEST_KEY)); if (Number.isFinite(v) && v > 0) best = v; } catch {}
+
+function rngFrom(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+const money = n => "$" + Number(n).toLocaleString("en-US", {maximumFractionDigits:2});
+const clone = x => JSON.parse(JSON.stringify(x));
+
+// Original icons drawn on canvas.
+const iconCache = TIERS.map((tier, i) => {
+ const c = document.createElement("canvas");
+ c.width = c.height = 128;
+ const x = c.getContext("2d");
+ x.scale(2,2);
+ x.strokeStyle = tier.ink; x.fillStyle = tier.ink;
+ x.lineWidth = 3.2; x.lineCap = "round"; x.lineJoin = "round";
+ const line = pts => {x.beginPath(); pts.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke();};
+ const rect = (a,b,w,h,r=3) => {x.beginPath(); if(x.roundRect) x.roundRect(a,b,w,h,r); else x.rect(a,b,w,h); x.stroke();};
+ const circle = (a,b,r,fill=false) => {x.beginPath();x.arc(a,b,r,0,Math.PI*2);fill?x.fill():x.stroke();};
+ const robot = (a,b,s=1) => {
+   x.save();x.translate(a,b);x.scale(s,s);
+   line([[0,-19],[0,-25]]);circle(0,-27,2,true);
+   rect(-19,-18,38,30,7);
+   circle(-7,-6,3,true);circle(7,-6,3,true);
+   line([[-6,4],[6,4]]);
+   line([[-24,-9],[-24,1]]);line([[24,-9],[24,1]]);
+   x.restore();
+ };
+ const spark = (a,b,r) => {x.beginPath();x.moveTo(a,b-r);x.quadraticCurveTo(a+1,b-1,a+r,b);x.quadraticCurveTo(a+1,b+1,a,b+r);x.quadraticCurveTo(a-1,b+1,a-r,b);x.quadraticCurveTo(a-1,b-1,a,b-r);x.fill();};
+ switch(i){
+ case 0:
+   x.lineWidth=3;
+   x.beginPath();x.ellipse(21,32,10,16,0,0,Math.PI*2);x.stroke();
+   line([[39,23],[47,17],[47,48]]);line([[39,48],[54,48]]);
+   break;
+ case 1:
+   rect(16,16,32,32,5);rect(25,25,14,14,2);
+   for(const p of [23,32,41]){line([[p,9],[p,16]]);line([[p,48],[p,55]]);line([[9,p],[16,p]]);line([[48,p],[55,p]]);}
+   break;
+ case 2:
+   rect(7,17,50,29,4);
+   for(const p of [21,43]){circle(p,31,9);line([[p-4,27],[p+4,35]]);}
+   line([[13,46],[13,53],[39,53],[39,46]]);
+   break;
+ case 3:
+   line([[8,51],[8,14],[56,14],[56,51]]);line([[5,51],[59,51]]);
+   for(const p of [14,28,42]){rect(p,21,9,23,2);circle(p+4.5,28,1.5,true);line([[p+3,38],[p+6,38]]);}
+   break;
+ case 4:
+   rect(15,7,34,50,4);
+   for(const p of [13,27,41]){rect(20,p,24,10,2);circle(25,p+5,1.5,true);line([[33,p+5],[39,p+5]]);}
+   break;
+ case 5:
+   for(const p of [6,25,44]){rect(p,p===25?9:16,14,p===25?46:39,2);for(const q of [25,36,47]){line([[p+4,q],[p+10,q]]);}}
+   line([[4,57],[60,57]]);
+   break;
+ case 6:
+   robot(32,32,1);
+   line([[20,45],[20,51],[44,51],[44,45]]);
+   line([[24,52],[24,57]]);line([[40,52],[40,57]]);
+   break;
+ case 7:
+   robot(32,35,.85);
+   circle(53,13,3,true);
+   line([[50,44],[57,48]]);line([[14,44],[7,48]]);
+   spark(10,14,7);
+   break;
+ case 8:
+   line([[32,17],[14,45],[50,45],[32,17]]);
+   for(const [a,b] of [[32,15],[13,46],[51,46]]){
+     x.save();x.fillStyle=tier.bg1;x.beginPath();x.arc(a,b,11,0,Math.PI*2);x.fill();x.restore();
+     circle(a,b,11);circle(a-3.5,b-1,1.8,true);circle(a+3.5,b-1,1.8,true);
+   }
+   break;
+ case 9:
+   x.beginPath();
+   x.moveTo(32,54);x.lineTo(32,11);
+   x.bezierCurveTo(21,4,13,12,14,19);
+   x.bezierCurveTo(4,21,5,33,10,36);
+   x.bezierCurveTo(6,46,16,53,22,50);
+   x.bezierCurveTo(25,57,30,56,32,52);
+   x.bezierCurveTo(37,57,42,55,43,50);
+   x.bezierCurveTo(53,52,59,44,54,36);
+   x.bezierCurveTo(60,29,57,20,50,19);
+   x.bezierCurveTo(49,9,39,5,32,11);
+   x.stroke();
+   line([[16,28],[23,28],[23,39]]);line([[48,27],[41,27],[41,40]]);
+   circle(23,40,2,true);circle(41,41,2,true);
+   break;
+ case 10:
+   spark(32,32,21);
+   x.save();x.translate(32,32);x.rotate(-.55);x.lineWidth=2.3;x.beginPath();x.ellipse(0,0,29,12,0,0,Math.PI*2);x.stroke();x.restore();
+   spark(10,11,5);spark(55,53,5);
+   break;
+ }
+ return c;
+});
+function icon(tier){
+ const c=document.createElement("canvas");c.width=c.height=128;c.setAttribute("aria-hidden","true");
+ c.getContext("2d").drawImage(iconCache[tier],0,0);return c;
+}
+function colorize(el,tier){
+ const t=TIERS[tier];
+ el.style.setProperty("--bg1",t.bg1);el.style.setProperty("--bg2",t.bg2);
+ el.style.setProperty("--edge",t.edge);el.style.setProperty("--ink",t.ink);
+ el.style.setProperty("--glow",t.edge+"66");
+}
+function fillMini(el,tier){colorize(el,tier);el.replaceChildren(icon(tier));}
+
+const board=$("board"), cells=$("cells");
+for(let i=0;i<16;i++){const c=document.createElement("div");c.className="cell";cells.appendChild(c);}
+let elements=new Map(), ghosts=[], animTimer=null, pendingEffects=[];
+let geometry={size:0,gap:8};
+
+function layout(){
+ const w=board.clientWidth;
+ if(!w)return;
+ const gap=w<420?7:10;
+ geometry={size:(w-gap*5)/4,gap};
+ [...cells.children].forEach((c,i)=>place(c,Math.floor(i/4),i%4));
+ for(const el of elements.values()) place(el,Number(el.dataset.r),Number(el.dataset.c));
+ for(const g of ghosts) place(g,Number(g.dataset.r),Number(g.dataset.c));
+}
+function place(el,r,c){
+ const {size,gap}=geometry;
+ el.style.width=el.style.height=size+"px";
+ el.style.transform="translate("+(gap+c*(size+gap))+"px,"+(gap+r*(size+gap))+"px)";
+ el.dataset.r=String(r);el.dataset.c=String(c);
+ const name=el.querySelector(".tile-name");
+ if(name){
+   const tier=Number(el.dataset.tier);
+   let fs=Math.max(10,Math.min(18,size*.17));
+   if(tier===10)fs=Math.max(8,size/8.2);
+   else if(TIERS[tier].name.length>9)fs=Math.max(9,Math.min(16,size*.145));
+   name.style.fontSize=fs+"px";
+ }
+}
+function createTile(t,r,c){
+ const el=document.createElement("div");
+ el.className="tile"+(t.tier>=GOAL?" high":"");
+ el.dataset.tier=String(t.tier);el.dataset.id=String(t.id);
+ el.setAttribute("role","img");
+ el.setAttribute("aria-label",TIERS[t.tier].name+", row "+(r+1)+", column "+(c+1));
+ colorize(el,t.tier);
+ const inner=document.createElement("div");inner.className="tile-inner";
+ const level=document.createElement("span");level.className="tile-level";level.textContent=String(t.tier+1);
+ const name=document.createElement("span");name.className="tile-name";
+ if(t.tier===10){name.append("Super-",document.createElement("br"),"intelligence");}
+ else name.textContent=TIERS[t.tier].name;
+ inner.append(level,icon(t.tier),name);el.appendChild(inner);
+ place(el,r,c);board.appendChild(el);return el;
+}
+function settle(){
+ if(animTimer){clearTimeout(animTimer);animTimer=null;}
+ ghosts.forEach(g=>g.remove());ghosts=[];
+ pendingEffects.forEach(fn=>fn(false));pendingEffects=[];
+}
+function renderBoard(anim=null){
+ settle();
+ if(!G||!board.clientWidth)return;
+ if(!geometry.size)layout();
+ const next=new Map(), merges=anim?anim.merges:[];
+ const mergedIds=new Set(merges.map(m=>m.id));
+ const source=new Map();
+ merges.forEach(m=>m.sources.forEach(id=>source.set(id,m)));
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+   const t=G.grid[r][c];if(!t)continue;
+   let el=elements.get(t.id);
+   if(!el){
+     el=createTile(t,r,c);
+     if(anim&&mergedIds.has(t.id))el.classList.add("pending","merged");
+     else if(anim&&anim.spawned===t.id)el.classList.add("pending","spawned");
+   }else{
+     el.classList.remove("merged","spawned","pending","no-anim");
+     if(!anim)el.classList.add("no-anim");
+     place(el,r,c);
+     el.setAttribute("aria-label",TIERS[t.tier].name+", row "+(r+1)+", column "+(c+1));
+   }
+   next.set(t.id,el);
+ }
+ for(const [id,el] of elements){
+   if(next.has(id))continue;
+   const m=source.get(id);
+   if(m){el.classList.remove("merged","spawned","pending","no-anim");el.classList.add("ghost");el.removeAttribute("role");el.removeAttribute("aria-label");place(el,m.r,m.c);ghosts.push(el);}
+   else el.remove();
+ }
+ elements=next;
+ if(anim){
+   pendingEffects.push(showFloat=>{
+     for(const el of elements.values()){
+       if(el.classList.contains("pending")){
+         el.classList.remove("pending");
+         if(!showFloat)el.classList.remove("merged","spawned");
+       }
+     }
+     if(showFloat){
+       for(const m of merges){
+         const f=document.createElement("div");f.className="float";f.textContent="+"+money(m.pay);
+         const {size,gap}=geometry;
+         f.style.left=(gap+m.c*(size+gap)+size/2)+"px";
+         f.style.top=(gap+m.r*(size+gap)+size*.15)+"px";
+         board.appendChild(f);setTimeout(()=>f.remove(),900);
+       }
+     }
+   });
+   animTimer=setTimeout(()=>{
+     animTimer=null;ghosts.forEach(g=>g.remove());ghosts=[];
+     const effects=pendingEffects;pendingEffects=[];effects.forEach(fn=>fn(true));
+   },140);
+ }
+}
+function clearBoard(){
+ settle();
+ elements.forEach(el=>el.remove());elements.clear();
+ board.querySelectorAll(".float").forEach(f=>f.remove());
+}
+if(window.ResizeObserver)new ResizeObserver(layout).observe(board);
+window.addEventListener("resize",layout);
+
+function makeTile(tier){return {id:nextId++,tier};}
+function spawn(forceTier=null){
+ const empty=[];
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!G.grid[r][c])empty.push([r,c]);
+ if(!empty.length)return null;
+ const [r,c]=empty[Math.floor(rand()*empty.length)];
+ const tier=forceTier!==null?forceTier:(rand()<.9?0:1);
+ const t=makeTile(tier);G.grid[r][c]=t;return t.id;
+}
+function maxTier(){
+ let m=0;for(const row of G.grid)for(const t of row)if(t)m=Math.max(m,t.tier);return m;
+}
+function canMove(){
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+   const t=G.grid[r][c];if(!t)return true;
+   for(const [a,b] of [[r+1,c],[r,c+1]]){
+     if(a<4&&b<4){const o=G.grid[a][b];if(o&&o.tier===t.tier&&t.tier<TOP)return true;}
+   }
+ }
+ return false;
+}
+function saveBest(){
+ if(G&&G.wallet>best)best=G.wallet;
+ try{if(best>0)localStorage.setItem(BEST_KEY,String(best));}catch{}
+}
+function rankFor(t){
+ if(t>=10)return "Singularity";
+ if(t>=7)return "Agent Architect";
+ if(t>=5)return "Bot Builder";
+ if(t>=2)return "Rig Runner";
+ return "Bit Collector";
+}
+function setPhase(p){
+ phase=p;document.body.dataset.phase=p;
+ $("screen-start").hidden=p!=="start";
+ $("screen-play").hidden=p!=="play";
+ $("screen-over").hidden=p!=="over";
+ if(p==="play")layout();
+}
+function focusQuiet(id){try{$(id).focus({preventScroll:true});}catch{}}
+let restartTimer=null;
+function resetRestart(){clearTimeout(restartTimer);restartTimer=null;$("btn-restart").textContent="New Game";}
+function startGame(){
+ clearBoard();resetRestart();
+ G={grid:Array.from({length:4},()=>Array(4).fill(null)),wallet:0,moves:0,best:0,assist:2,undo:1,event:null,eventBag:[],celebration:null,previous:null,lastEarned:0};
+ startBest=best;
+ spawn();spawn();G.best=maxTier();
+ setPhase("play");layout();renderBoard();updateHud();
+ focusQuiet("board");window.scrollTo(0,0);
+}
+function remember(){
+ const {previous,...rest}=G;
+ G.previous=clone(rest);
+}
+function line(dir,i){
+ const out=[];
+ for(let k=0;k<4;k++){
+   if(dir==="left")out.push([i,k]);
+   else if(dir==="right")out.push([i,3-k]);
+   else if(dir==="up")out.push([k,i]);
+   else if(dir==="down")out.push([3-k,i]);
+ }
+ return out;
+}
+function pickEvent(){
+ if(!G.eventBag.length){
+   const bag=EVENTS.map((_,i)=>i);
+   if(G.moves!==15){
+     for(let i=bag.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+   }
+   G.eventBag=bag;
+ }
+ return EVENTS[G.eventBag.shift()].id;
+}
+function move(dir){
+ if(phase!=="play"||!["left","right","up","down"].includes(dir))return false;
+ const grid=Array.from({length:4},()=>Array(4).fill(null));
+ const merges=[];let moved=false,earned=0;
+ const active=G.event;
+ for(let i=0;i<4;i++){
+   const coords=line(dir,i);
+   const tiles=coords.map(([r,c])=>G.grid[r][c]).filter(Boolean);
+   let dest=0;
+   for(let k=0;k<tiles.length;k++){
+     const a=tiles[k],b=tiles[k+1],[r,c]=coords[dest++];
+     if(b&&a.tier===b.tier&&a.tier<TOP){
+       const t=makeTile(a.tier+1);
+       let pay=TIERS[t.tier].pay;
+       if(active==="bull")pay*=2;
+       else if(active==="gas"&&merges.length===0)pay/=2;
+       else if(active==="boom")pay+=50;
+       earned+=pay;grid[r][c]=t;merges.push({id:t.id,r,c,sources:[a.id,b.id],pay,tier:t.tier});
+       moved=true;k++;
+     }else{
+       grid[r][c]=a;
+       if(G.grid[r][c]!==a)moved=true;
+     }
+   }
+ }
+ if(!moved)return false;
+ remember();
+ G.grid=grid;G.moves++;G.wallet+=earned;G.lastEarned=earned;G.event=null;
+ const spawned=active==="cool"?null:spawn(active==="boost"?2:null);
+ const old=G.best;G.best=Math.max(G.best,maxTier());
+ if(G.best>old&&G.best>=GOAL)G.celebration=G.best;
+ if(G.moves%15===0)G.event=pickEvent();
+ saveBest();resetRestart();
+ renderBoard({merges,spawned});
+ if(merges.length)blip(Math.max(...merges.map(m=>m.tier)));
+ afterAction();
+ $("announcer").textContent=earned?"Merged tiles and earned "+money(earned)+".":"Tiles moved.";
+ return true;
+}
+function assist(){
+ if(phase!=="play"||G.assist<=0)return false;
+ let lowest=Infinity,target=null,least=-1;
+ // Prefer a lowest-tier tile with no matching neighbor.
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){
+   const t=G.grid[r][c];if(!t)continue;
+   let matches=0;
+   for(const [a,b] of [[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){
+     const o=G.grid[a]&&G.grid[a][b];if(o&&o.tier===t.tier)matches++;
+   }
+   const isolation=4-matches;
+   if(t.tier<lowest||(t.tier===lowest&&isolation>least)){lowest=t.tier;target=[r,c];least=isolation;}
+ }
+ if(!target)return false;
+ remember();
+ G.grid[target[0]][target[1]]=null;G.assist--;
+ renderBoard();updateHud();
+ $("announcer").textContent="AI Assist cleared one "+TIERS[lowest].name+".";
+ blip(1);return true;
+}
+function undo(){
+ if((phase!=="play"&&phase!=="over")||!G||G.undo<=0||!G.previous)return false;
+ G={...clone(G.previous),previous:null,undo:0};
+ clearBoard();setPhase("play");layout();renderBoard();updateHud();resetRestart();
+ $("announcer").textContent="Last action undone.";
+ return true;
+}
+function afterAction(){
+ if(!canMove()){finish();return;}
+ updateHud();
+}
+function finish(){
+ saveBest();setPhase("over");
+ $("final-wallet").textContent=money(G.wallet);
+ $("final-tile").textContent=TIERS[G.best].name;
+ $("final-best").textContent=money(best);
+ $("final-moves").textContent=String(G.moves);
+ $("rank").textContent=rankFor(G.best);
+ $("new-best").hidden=!(G.wallet>startBest&&G.wallet>0);
+ fillMini($("final-art"),G.best);
+ $("btn-over-undo").hidden=!(G.undo>0&&G.previous);
+ focusQuiet("over-title");window.scrollTo(0,0);
+}
+let shownBest=-1,shownMarket="";
+function updateHud(){
+ $("wallet").textContent=money(G.wallet);
+ $("best-score").textContent=money(best);
+ $("best-tile-name").textContent=TIERS[G.best].name;
+ $("best-tile-name").classList.toggle("long",G.best===TOP);
+ if(shownBest!==G.best){
+   shownBest=G.best;fillMini($("best-tile-icon"),G.best);
+   const to=Math.min(G.best+1,TOP);
+   fillMini($("next-from"),G.best);fillMini($("next-to"),to);
+   $("next-name").textContent=G.best===TOP?"Top tier reached":TIERS[to].name;
+   $("next-from").hidden=G.best===TOP;
+   document.querySelector(".next-icons > span[aria-hidden]").hidden=G.best===TOP;
+   $("next-text").textContent=G.best===TOP?"You built a Superintelligence!":"Merge two "+TIERS[G.best].name+"s to earn "+money(TIERS[to].pay);
+   buildLadder();
+ }
+ $("assist-count").textContent=String(G.assist);
+ $("undo-count").textContent=String(G.undo);
+ $("btn-assist").disabled=G.assist<=0||!G.grid.flat().some(Boolean);
+ $("btn-undo").disabled=G.undo<=0||!G.previous;
+ $("btn-assist").setAttribute("aria-label","AI Assist, clear one lowest tile, "+G.assist+" charges left");
+ $("btn-undo").setAttribute("aria-label","Undo last action, "+G.undo+" left");
+ const e=EVENTS.find(e=>e.id===G.event);
+ const key=(G.event||"none")+":"+G.moves+":"+G.lastEarned;
+ if(key!==shownMarket){
+   shownMarket=key;
+   $("market").className="market"+(e?" active "+e.tone:"");
+   if(e){
+     $("market-icon").textContent=e.icon;
+     $("market-title").textContent="Market Event: "+e.title;
+     $("market-text").textContent=e.text;
+     $("market-count").textContent="Next move";
+   }else{
+     const left=15-(G.moves%15);
+     $("market-icon").textContent="↗";
+     $("market-title").textContent=G.lastEarned?"Last move: +"+money(G.lastEarned):"Market watch";
+     $("market-text").textContent="Next Market Event in "+left+(left===1?" move.":" moves.");
+     $("market-count").textContent="";
+   }
+ }
+ $("celebrate").hidden=G.celebration===null;
+ $("next-upgrade").hidden=G.celebration!==null;
+ if(G.celebration!==null){
+   const cn=TIERS[G.celebration].name;
+   $("celebrate-title").textContent="🎉 You built "+(/^[AEIOU]/.test(cn)?"an ":"a ")+cn+"!";
+   $("celebrate-text").textContent=G.celebration===TOP?"You've reached the top of the ladder. Keep merging for more play dollars.":"Your AI is getting smarter. Keep going to reach even higher tiers!";
+ }
+}
+function buildLadder(){
+ const ol=$("ladder");ol.replaceChildren();
+ TIERS.forEach((t,i)=>{
+   const li=document.createElement("li");
+   li.className=i>G.best?"locked":i===G.best?"current":"";
+   const m=document.createElement("span");m.className="mini";fillMini(m,i);
+   const n=document.createElement("span");n.className="lname";n.textContent=t.name;
+   const p=document.createElement("span");p.className="pay";p.textContent=i===0?"Start":money(t.pay);
+   li.append(m,n,p);ol.appendChild(li);
+ });
+}
+
+// ---------- input ----------
+const keys={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",a:"left",d:"right",w:"up",s:"down"};
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||phase!=="play")return;
+ const k=e.key.length===1?e.key.toLowerCase():e.key;
+ const dir=keys[k];
+ if(dir){e.preventDefault();move(dir);}
+});
+let swipe=null;
+function endSwipe(x,y){
+ if(!swipe)return;
+ const dx=x-swipe.x,dy=y-swipe.y;swipe=null;
+ const ax=Math.abs(dx),ay=Math.abs(dy);
+ if(Math.max(ax,ay)<24)return;
+ move(ax>ay?(dx>0?"right":"left"):(dy>0?"down":"up"));
+}
+board.addEventListener("touchstart",e=>{
+ if(e.touches.length!==1){swipe=null;return;}
+ const t=e.touches[0];swipe={x:t.clientX,y:t.clientY,id:t.identifier,type:"touch"};
+},{passive:true});
+board.addEventListener("touchmove",e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+board.addEventListener("touchend",e=>{
+ if(e.cancelable)e.preventDefault();
+ if(!swipe||swipe.type!=="touch")return;
+ const t=[...e.changedTouches].find(t=>t.identifier===swipe.id);
+ if(t)endSwipe(t.clientX,t.clientY);
+},{passive:false});
+board.addEventListener("touchcancel",()=>{swipe=null;},{passive:true});
+board.addEventListener("pointerdown",e=>{
+ if(e.pointerType==="touch"||e.button!==0)return;
+ swipe={x:e.clientX,y:e.clientY,type:"mouse"};
+});
+window.addEventListener("pointerup",e=>{if(swipe&&swipe.type==="mouse")endSwipe(e.clientX,e.clientY);});
+window.addEventListener("pointercancel",e=>{if(swipe&&swipe.type==="mouse")swipe=null;});
+
+$("btn-start").addEventListener("click",startGame);
+$("btn-again").addEventListener("click",startGame);
+$("btn-restart").addEventListener("click",()=>{
+ if(G&&G.moves===0&&G.wallet===0&&G.assist===2){startGame();return;}
+ if(restartTimer){startGame();return;}
+ $("btn-restart").textContent="Tap to confirm";
+ restartTimer=setTimeout(resetRestart,3500);
+});
+$("btn-assist").addEventListener("click",()=>{assist();focusQuiet("board");});
+$("btn-undo").addEventListener("click",()=>{undo();focusQuiet("board");});
+$("btn-over-undo").addEventListener("click",()=>{undo();focusQuiet("board");});
+$("btn-keep").addEventListener("click",()=>{G.celebration=null;updateHud();focusQuiet("board");});
+
+// ---------- audio ----------
+let musicMuted=false,music=null,musicFailed=false,musicInteracted=false,actx=null;
+try{musicMuted=localStorage.getItem(MUSIC_KEY)==="true";}catch{}
+function updateMusicButton(){
+ const b=$("btn-music");
+ b.querySelector(".music-icon").textContent=musicMuted?"🔇":"🔊";
+ b.querySelector(".music-text").textContent=musicMuted?"Music off":"Music on";
+ b.setAttribute("aria-pressed",String(!musicMuted));
+ b.setAttribute("aria-label",musicMuted?"Turn music on":"Mute music");
+ b.title=musicMuted?"Turn music on":"Mute music";
+}
+function pauseMusic(){try{if(music){music.muted=true;music.pause();}}catch{}}
+function startMusic(){
+ if(!musicInteracted||musicMuted||musicFailed)return;
+ try{
+   if(!music){
+     music=new Audio('merge-bot-loop.mp3');
+     music.loop=true;music.volume=.35;
+     music.addEventListener("error",()=>{musicFailed=true;});
+   }
+   music.muted=false;
+   if(music.paused){
+     const playing=music.play();
+     if(playing&&typeof playing.then==="function")playing.then(()=>{if(musicMuted)pauseMusic();}).catch(()=>{});
+   }
+ }catch{musicFailed=true;}
+}
+function firstInteraction(e){
+ const t=e.target;
+ if(t&&typeof t.closest==="function"&&t.closest("#btn-music"))return;
+ musicInteracted=true;startMusic();
+}
+document.addEventListener("pointerdown",firstInteraction,true);
+document.addEventListener("touchend",firstInteraction,true);
+document.addEventListener("click",firstInteraction,true);
+document.addEventListener("keydown",e=>{
+ if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.closest&&e.target.closest("#btn-music"))return;
+ firstInteraction(e);
+},true);
+$("btn-music").addEventListener("click",()=>{
+ musicInteracted=true;musicMuted=!musicMuted;
+ try{localStorage.setItem(MUSIC_KEY,String(musicMuted));}catch{}
+ updateMusicButton();
+ if(musicMuted){pauseMusic();try{if(actx)actx.suspend().catch(()=>{});}catch{}}
+ else startMusic();
+});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){try{if(music)music.pause();}catch{}}
+ else if(musicInteracted)startMusic();
+});
+function blip(tier){
+ if(musicMuted||!musicInteracted)return;
+ try{
+   if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();}
+   if(actx.state==="suspended")actx.resume().catch(()=>{});
+   const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+   const f=300*Math.pow(2,Math.min(tier,10)/12);
+   o.type="sine";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+.1);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.13);
+   o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.15);
+ }catch{}
+}
+
+// ---------- start ----------
+function preview(tier,big=false){
+ const el=document.createElement("div");el.className="preview-tile"+(big?" big":"");colorize(el,tier);
+ const s=document.createElement("span");s.textContent=TIERS[tier].name;el.append(icon(tier),s);return el;
+}
+function arrow(text){const s=document.createElement("span");s.className="arrow";s.textContent=text;return s;}
+$("hero-top").append(preview(0),arrow("+"),preview(0),arrow("="),preview(1,true));
+[2,4,6,7,10].forEach((t,i)=>{const m=document.createElement("span");m.className="mini";m.title=TIERS[t].name;fillMini(m,t);if(i)$("hero-bottom").append(arrow("›"));$("hero-bottom").append(m);});
+updateMusicButton();
+$("start-best").hidden=best<=0;
+$("start-best").textContent="Best score: "+money(best);
+setPhase("start");
+
+// Local test hook. Board values: 0 = empty, 1 = Bit, ... 11 = Superintelligence.
+window.__mb={
+ snapshot(){
+   return {phase,wallet:G?G.wallet:0,moves:G?G.moves:0,bestTile:G?G.best+1:0,best,
+    grid:G?G.grid.map(row=>row.map(t=>t?t.tier+1:0)):null,
+    assist:G?G.assist:0,undo:G?G.undo:0,event:G?G.event:null,celebration:G&&G.celebration!==null?G.celebration+1:null,
+    canMove:G?canMove():false,
+    music:{muted:musicMuted,interacted:musicInteracted,created:!!music,paused:music?music.paused:null,loop:music?music.loop:null,volume:music?music.volume:null}};
+ },
+ seed(s){rand=rngFrom(s>>>0);},
+ setBoard(values,opts={}){
+   if(!G||phase!=="play")startGame();
+   G.grid=values.map(row=>row.map(v=>v?makeTile(v-1):null));
+   G.best=Math.max(maxTier(),opts.bestTier?opts.bestTier-1:0);
+   for(const k of ["moves","wallet","event","assist"])if(k in opts)G[k]=opts[k];
+   G.celebration=opts.celebration?opts.celebration-1:null;
+   if("wallet"in opts)saveBest(); clearBoard();shownBest=-1;shownMarket="";layout();renderBoard();afterAction();
+ },
+ move,assist,undo,start:startGame
+};
+</script>
+</body>
+</html>
